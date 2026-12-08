@@ -1,1 +1,0 @@
-# novai-hybrid-pricing-simulator
