@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovAI | Finance Pricing Simulator</title>
+<style>
+:root{--bg:#f3f6fb;--ink:#17263b;--muted:#65758c;--line:#e2e8f1;--blue:#355bd6;--blueDark:#1a3563;--teal:#07856f;--red:#bd4651;--amber:#bd7a1b;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(125deg,#10213d,#1e3d70 65%,#345cc4);color:white;padding:26px 22px 35px}
+.wrap{max-width:1180px;margin:auto}.brand{font-size:11px;letter-spacing:.16em;font-weight:800;opacity:.85}.tag{float:right;border:1px solid #ffffff55;background:#ffffff15;padding:6px 10px;border-radius:99px;font-size:10px}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.035em;margin:22px 0 6px}.subtitle{color:#d5def0;max-width:800px;margin:0;font-size:13px}
+main{max-width:1180px;margin:-18px auto 32px;padding:0 16px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px;box-shadow:0 10px 30px #14284a0c}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:13px}h2{font-size:16px;margin:0 0 3px}h3{font-size:13px;margin:0 0 8px}.desc,.small{color:var(--muted);font-size:11px;margin:0}.pill{display:inline-block;border-radius:99px;background:#eef2f8;color:#596a80;padding:4px 8px;font-size:10px;font-weight:700}.pill.low{background:#e6f7f2;color:#087b67}.pill.paid{background:#fff3df;color:#96600d}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end}label{display:block;font-size:11px;color:var(--muted);font-weight:750;margin-bottom:5px}
+input,select{font:inherit;border:1px solid #d3dce8;border-radius:8px;padding:9px 10px;width:100%;background:#fff;color:var(--ink)}input:focus,select:focus{outline:3px solid #dce6ff;border-color:#6786ec}
+.months{display:flex;gap:6px}.month{border:1px solid #d7e0ec;background:#fff;border-radius:8px;padding:8px 11px;font-weight:700;cursor:pointer;color:#40516a}.month.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid-kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px}.kpi label{font-size:10px;margin:0;color:var(--muted)}.val{font-size:20px;font-weight:850;letter-spacing:-.04em;margin-top:4px;font-variant-numeric:tabular-nums}.hint{font-size:10px;color:var(--muted)}.good{color:var(--teal)}.bad{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-transform:uppercase;font-size:10px;letter-spacing:.035em;text-align:left;color:#586b85;background:#f5f7fb;padding:10px 9px;border-bottom:1px solid var(--line);white-space:nowrap}td{font-size:12px;padding:10px 9px;border-bottom:1px solid #edf1f6;white-space:nowrap}tr:last-child td{border-bottom:0}.right{text-align:right}
+.plan-input{max-width:135px;text-align:right}.price-input{max-width:100px}
+.note{padding:11px 13px;background:#fff8e9;border-left:3px solid #d4a044;border-radius:8px;color:#6f5422;font-size:11px;margin-top:12px}.info{padding:11px 13px;background:#eef4ff;border-left:3px solid var(--blue);border-radius:8px;color:#345082;font-size:11px;margin-top:12px}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #edf1f6;font-size:12px}.line:last-child{border:0}.line b{font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:#edf1f7;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:var(--blue);border-radius:99px}
+footer{text-align:center;color:#7a879a;font-size:10px;padding:14px 18px 28px}
+@media(max-width:850px){.grid-kpi{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:620px){main{padding:0 9px}.panel{padding:14px}.controls{grid-template-columns:1fr}.grid-kpi{grid-template-columns:repeat(2,1fr)}.months{flex-wrap:wrap}.val{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <span class="tag">PART 4 · FINANCE VIEW</span><div class="brand">NOVAI · PRODUCT FINANCE LAB</div>
+ <h1>Hybrid subscription & model usage pricing</h1>
+ <p class="subtitle">A simple financial simulator for per-seat pricing and included low-cost-model usage. Premium model usage is metered by input and output tokens at the selected model's rate card.</p>
+</div></header>
+<main>
+ <section class="panel">
+  <div class="head"><div><h2>Scenario controls</h2><p class="desc">Adjust plan pricing and included low-model queries per user. No customer-level configuration.</p></div><span class="pill">USD · aggregate 40-account sample</span></div>
+  <div class="controls" style="grid-template-columns:1fr">
+   <div><label>Historical usage month</label><div class="months"><button class="month active" data-month="2">Jun 2026</button><button class="month" data-month="1">May 2026</button><button class="month" data-month="0">Apr 2026</button></div></div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="head"><div><h2>Plan pricing & included low-model allocation</h2><p class="desc">Default allocations are 100–1,000 low-model queries per user per month (literal query counts). Edit the price and allocation to test unit economics.</p></div><span class="pill low">Included models only: GPT-4o-mini & Gemini 2.5 Flash</span></div>
+  <div style="overflow:auto;border:1px solid var(--line);border-radius:10px">
+   <table><thead><tr><th>Plan</th><th class="right">Price / seat / month</th><th class="right">Included low-model queries / user / month</th><th class="right">Accounts in sample</th><th class="right">Seats in sample</th></tr></thead><tbody id="planRows"></tbody></table>
+  </div>
+  <div class="note"><b>Policy:</b> GPT-4o-mini and Gemini 2.5 Flash are the only models included in the plan allowance. Their usage is included up to the per-user monthly allocation; any excess is metered. GPT-4o, Claude Sonnet 4, Claude Haiku 4 and Gemini 2.5 Pro are billed from the first query using their own input/output token rates.</div>
+ </section>
+
+ <section class="grid-kpi" aria-live="polite">
+  <div class="kpi"><label>Subscription revenue</label><div class="val" id="kSub">—</div><div class="hint">PUPM × seats</div></div>
+  <div class="kpi"><label>Metered usage revenue</label><div class="val" id="kUsage">—</div><div class="hint">Premium + low-model overage</div></div>
+  <div class="kpi"><label>Total revenue</label><div class="val" id="kRevenue">—</div><div class="hint">Subscription + usage</div></div>
+  <div class="kpi"><label>Reported LLM cost</label><div class="val" id="kLlm">—</div><div class="hint">From Customer Data tab</div></div>
+  <div class="kpi"><label>Product margin</label><div class="val" id="kMargin">—</div><div class="hint">After reported LLM + GCP</div></div>
+ </section>
+
+ <section class="two">
+  <div class="panel">
+   <div class="head"><div><h2>Selected-month financial summary</h2><p class="desc" id="monthSummary">June 2026 · 67,925 seats</p></div></div>
+   <div id="summaryRows"></div>
+   <div class="info" id="mixInfo"></div>
+  </div>
+  <div class="panel">
+   <div class="head"><div><h2>Model rate card</h2><p class="desc">Estimated charge based on average tokens per query in the workbook.</p></div></div>
+   <div style="overflow:auto">
+    <table><thead><tr><th>Model</th><th class="right">Input / 1M tokens</th><th class="right">Output / 1M tokens</th><th class="right">Est. cost / query</th><th>Billing</th></tr></thead><tbody id="modelRows"></tbody></table>
+   </div>
+   <p class="small" style="margin-top:9px">One query can contain different input/output token volumes. Actual production charges should use provider-reported token counts.</p>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="head"><div><h2>Plan-level economics</h2><p class="desc">Aggregated by plan—no account-level selections or customer detail.</p></div></div>
+  <div style="overflow:auto;border:1px solid var(--line);border-radius:10px">
+   <table><thead><tr><th>Plan</th><th class="right">Seats</th><th class="right">Actual queries</th><th class="right">Low-model queries</th><th class="right">Included allowance</th><th class="right">Low-model overage</th><th class="right">Premium billed queries</th><th class="right">Subscription revenue</th><th class="right">Usage revenue</th><th class="right">Reported costs</th><th class="right">Product margin</th></tr></thead><tbody id="planEconomics"></tbody></table>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="head"><div><h2>Three-month view</h2><p class="desc">Same pricing and allowance assumptions applied to all historical months.</p></div></div>
+  <div style="overflow:auto;border:1px solid var(--line);border-radius:10px">
+   <table><thead><tr><th>Month</th><th class="right">Subscription revenue</th><th class="right">Usage revenue</th><th class="right">Total revenue</th><th class="right">Reported LLM cost</th><th class="right">GCP cost</th><th class="right">Product margin ($)</th><th class="right">Product margin (%)</th></tr></thead><tbody id="monthlyRows"></tbody></table>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="head"><div><h2>How the billing model works</h2><p class="desc">Finance-level assumptions and calculations.</p></div></div>
+  <div class="two">
+   <div>
+    <div class="line"><span><span class="pill low">Included</span> GPT-4o-mini / Gemini 2.5 Flash</span><b>Within allowance</b></div>
+    <div class="line"><span>Low-model usage above allowance</span><b>Metered by model tokens</b></div>
+    <div class="line"><span><span class="pill paid">Paid</span> GPT-4o / Claude / Gemini Pro</span><b>Metered from first query</b></div>
+    <div class="line"><span>Usage fee basis</span><b>Input tokens + output tokens</b></div>
+    
+   </div>
+   <div>
+    <div class="line"><span>Model mix: low-cost share</span><b id="lowShare">—</b></div>
+    <div class="line"><span>Model mix: paid-model share</span><b id="paidShare">—</b></div>
+    <div class="line"><span>Weighted low-model rate</span><b id="lowRate">—</b></div>
+    <div class="line"><span>Weighted paid-model rate</span><b id="paidRate">—</b></div>
+    <div class="line"><span>Reported / model-rate LLM cost</span><b id="costGap">—</b></div>
+   </div>
+  </div>
+  <div class="note"><b>Important data limitation:</b> The model-mix tab provides query shares and average tokens/query, while Customer Data provides reported LLM spend. These sources do not reconcile: reported LLM cost is materially higher than the rate-card estimate. Margin below uses reported LLM and GCP costs; usage revenue uses the model-mix rate-card estimates. Treat the result as an indicative scenario, not validated realized margin.</div>
+  <p class="small" style="margin-top:10px">Quota interpretation: 100 / 250 / 750 / 1,000 are treated as low-model queries per user/seat/month, not raw tokens. The case workbook tracks query counts; actual billing is calculated using estimated input/output tokens per query.</p>
+ </section>
+</main>
+<footer>NovAI Product Finance · Hybrid pricing policy simulator · Aggregated and anonymized sample data · USD</footer>
+
+<script>
+const PLANS={"Starter":{"customers":14,"seats":3275,"queries":[4090000,4681000,5383000],"reportedLLM":[89300.0,102350.0,117750.0],"gcp":[13800.0,14670.0,15790.0],"defaultPrice":19,"defaultAllowance":100},"Business":{"customers":14,"seats":18250,"queries":[14080000,15970000,18405000],"reportedLLM":[304900.0,347500.0,404400.0],"gcp":[79000.0,82900.0,88000.0],"defaultPrice":21,"defaultAllowance":250},"Enterprise":{"customers":9,"seats":29600,"queries":[20330000,23030000,26330000],"reportedLLM":[446000.0,510400.0,593300.0],"gcp":[127300.0,135400.0,145200.0],"defaultPrice":23,"defaultAllowance":750},"Enterprise+":{"customers":3,"seats":16800,"queries":[5500000,5750000,5900000],"reportedLLM":[118000.0,123000.0,126000.0],"gcp":[73000.0,75000.0,77000.0],"defaultPrice":25,"defaultAllowance":1000}};
+const MODELS=[{"name":"GPT-4o","inputPricePer1K":0.0025,"outputPricePer1K":0.01,"shares":[0.3,0.25,0.2],"inputTokens":1200,"outputTokens":400},{"name":"GPT-4o-mini","inputPricePer1K":0.00015,"outputPricePer1K":0.0006,"shares":[0.15,0.18,0.22],"inputTokens":1000,"outputTokens":350},{"name":"Claude Sonnet 4","inputPricePer1K":0.003,"outputPricePer1K":0.015,"shares":[0.25,0.28,0.3],"inputTokens":1100,"outputTokens":450},{"name":"Claude Haiku 4","inputPricePer1K":0.0008,"outputPricePer1K":0.004,"shares":[0.1,0.08,0.06],"inputTokens":900,"outputTokens":300},{"name":"Gemini 2.5 Pro","inputPricePer1K":0.00125,"outputPricePer1K":0.005,"shares":[0.12,0.13,0.14],"inputTokens":1300,"outputTokens":500},{"name":"Gemini 2.5 Flash","inputPricePer1K":0.00015,"outputPricePer1K":0.0006,"shares":[0.08,0.08,0.08],"inputTokens":950,"outputTokens":320}];
+const PLANORDER=["Starter","Business","Enterprise","Enterprise+"];
+const MONTHS=["April 2026","May 2026","June 2026"];
+let month=2;
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?"−":"")+"$"+Math.abs(n).toLocaleString("en-US",{maximumFractionDigits:0});
+const money4=n=>"$"+n.toFixed(4);
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const pct=n=>(n*100).toFixed(1)+"%";
+const lowModels=["GPT-4o-mini","Gemini 2.5 Flash"];
+function unit(m){return m.inputTokens*m.inputPricePer1K/1000+m.outputTokens*m.outputPricePer1K/1000}
+function modelClass(m){return lowModels.includes(m.name)?"low":"paid"}
+function getPlanSettings(){
+ const o={};
+ PLANORDER.forEach(p=>o[p]={price:Math.max(0,Number($("price-"+p).value)||0),allowance:Math.max(0,Number($("allow-"+p).value)||0)});
+ return {plans:o};
+}
+function rateGroups(mi){
+ let lowShare=0,paidShare=0,lowCost=0,paidCost=0,totalRate=0;
+ MODELS.forEach(m=>{
+  const s=m.shares[mi],c=unit(m);totalRate+=s*c;
+  if(lowModels.includes(m.name)){lowShare+=s;lowCost+=s*c}
+  else{paidShare+=s;paidCost+=s*c}
+ });
+ return {lowShare,paidShare,lowRate:lowShare?lowCost/lowShare:0,paidRate:paidShare?paidCost/paidShare:0,totalRate};
+}
+function calc(mi,settings){
+ const rg=rateGroups(mi), result={subscription:0,usage:0,revenue:0,llm:0,gcp:0,profit:0,queries:0,lowQueries:0,paidQueries:0,lowIncluded:0,lowOver:0,byPlan:{}};
+ PLANORDER.forEach(p=>{
+  const s=PLANS[p],cfg=settings.plans[p],q=s.queries[mi],lowQ=q*rg.lowShare,paidQ=q*rg.paidShare;
+  const allowance=s.seats*cfg.allowance;
+  const included=Math.min(lowQ,allowance),over=Math.max(0,lowQ-allowance);
+  const sub=s.seats*cfg.price;
+  const usage=paidQ*rg.paidRate+over*rg.lowRate;
+  const reportedLlm=s.reportedLLM[mi],gcp=s.gcp[mi],reportedCosts=reportedLlm+gcp;
+  const profit=sub+usage-reportedCosts;
+  result.subscription+=sub;result.usage+=usage;result.llm+=reportedLlm;result.gcp+=gcp;result.profit+=profit;result.queries+=q;result.lowQueries+=lowQ;result.paidQueries+=paidQ;result.lowIncluded+=included;result.lowOver+=over;result.revenue+=sub+usage;
+  result.byPlan[p]={seats:s.seats,queries:q,lowQ,paidQ,allowance,included,over,subscription:sub,usage,reportedLlm,gcp,profit,margin:(sub+usage)?profit/(sub+usage):0};
+ });
+ result.cost=result.llm+result.gcp;result.margin=result.revenue?result.profit/result.revenue:0;
+ const totalQueries=result.queries;
+ result.modelCostEstimate=totalQueries*rg.totalRate;
+ result.reportedToModel=result.modelCostEstimate?result.llm/result.modelCostEstimate:0;
+ return {...result,rg};
+}
+function init(){
+ $("planRows").innerHTML=PLANORDER.map(p=>{const x=PLANS[p];return `<tr><td><b>${p}</b></td><td class="right"><input class="price-input" type="number" id="price-${p}" value="${x.defaultPrice}" step=".5" min="0"></td><td class="right"><input class="plan-input" type="number" id="allow-${p}" value="${x.defaultAllowance}" step="100" min="0"></td><td class="right">${x.customers}</td><td class="right">${fmt(x.seats)}</td></tr>`}).join("");
+ PLANORDER.forEach(p=>{$("price-"+p).addEventListener("input",render);$("allow-"+p).addEventListener("input",render)});
+ 
+ document.querySelectorAll(".month").forEach(b=>b.addEventListener("click",()=>{month=Number(b.dataset.month);document.querySelectorAll(".month").forEach(x=>x.classList.toggle("active",x===b));render()}));
+ $("modelRows").innerHTML=MODELS.map(m=>`<tr><td><b>${m.name}</b></td><td class="right">$${(m.inputPricePer1K*1000).toFixed(2)}</td><td class="right">$${(m.outputPricePer1K*1000).toFixed(2)}</td><td class="right">${money4(unit(m))}</td><td><span class="pill ${modelClass(m)}">${modelClass(m)==="low"?"Included-model eligible":"Metered from first query"}</span></td></tr>`).join("");
+ render();
+}
+function render(){
+ const cfg=getPlanSettings(),r=calc(month,cfg),rg=r.rg;
+ $("kSub").textContent=money(r.subscription);$("kUsage").textContent=money(r.usage);$("kRevenue").textContent=money(r.revenue);$("kLlm").textContent=money(r.llm);$("kMargin").textContent=pct(r.margin);
+ $("kMargin").className="val "+(r.margin>=0?"good":"bad");
+ $("monthSummary").textContent=MONTHS[month]+" · "+fmt(PLANORDER.reduce((x,p)=>x+PLANS[p].seats,0))+" seats in sample";
+ $("summaryRows").innerHTML=[
+  ["Subscription revenue",money(r.subscription)],["Premium-model token charges",money(r.paidQueries*rg.paidRate)],
+  ["Low-model overage charges",money(r.lowOver*rg.lowRate)],["Total usage revenue",money(r.usage)],["Total revenue",money(r.revenue)],
+  ["Reported LLM expenditure",money(r.llm)],["Reported GCP expenditure",money(r.gcp)],["Total reported product costs",money(r.cost)],
+  ["Gross profit / (loss)",money(r.profit)],["Product margin",pct(r.margin)]
+ ].map((a,i)=>`<div class="line"><span>${a[0]}</span><b class="${i===8?(r.profit>=0?"good":"bad"):""}">${a[1]}</b></div>`).join("");
+ $("mixInfo").innerHTML=`<b>Current model-mix assumptions:</b> ${pct(rg.lowShare)} of queries use the two low-cost models and ${pct(rg.paidShare)} use other paid models. <br><br><b>Included low-model allowance:</b> ${fmt(r.lowIncluded)} queries across the cohort. <b>Low-model overage:</b> ${fmt(r.lowOver)} queries. Premium-model queries are metered from the first query.`;
+ 
+ $("lowShare").textContent=pct(rg.lowShare);$("paidShare").textContent=pct(rg.paidShare);$("lowRate").textContent=money4(rg.lowRate)+"/query";$("paidRate").textContent=money4(rg.paidRate)+"/query";$("costGap").textContent=r.reportedToModel.toFixed(2)+"×";
+ $("planEconomics").innerHTML=PLANORDER.map(p=>{const a=r.byPlan[p],cost=a.reportedLlm+a.gcp;return `<tr><td><b>${p}</b></td><td class="right">${fmt(a.seats)}</td><td class="right">${fmt(a.queries)}</td><td class="right">${fmt(a.lowQ)}</td><td class="right">${fmt(a.allowance)}</td><td class="right">${fmt(a.over)}</td><td class="right">${fmt(a.paidQ)}</td><td class="right">${money(a.subscription)}</td><td class="right">${money(a.usage)}</td><td class="right">${money(cost)}</td><td class="right ${a.profit>=0?"good":"bad"}">${money(a.profit)}</td></tr>`}).join("");
+ $("monthlyRows").innerHTML=MONTHS.map((m,i)=>{const x=calc(i,cfg);return `<tr><td>${m}</td><td class="right">${money(x.subscription)}</td><td class="right">${money(x.usage)}</td><td class="right">${money(x.revenue)}</td><td class="right">${money(x.llm)}</td><td class="right">${money(x.gcp)}</td><td class="right ${x.profit>=0?"good":"bad"}">${money(x.profit)}</td><td class="right ${x.margin>=0?"good":"bad"}">${pct(x.margin)}</td></tr>`}).join("");
+}
+init();
+</script>
+</body></html>
